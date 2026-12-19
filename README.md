@@ -87,13 +87,41 @@ Open `full_baseband.pcap` in Wireshark. Useful display filters:
 * **Vocoder speech frames (`0x1830`–`0x1832`):** `qcdiag.logcode >= 0x1830 && qcdiag.logcode <= 0x1832`
 
 ### B. Grouped & Playable VoLTE RTP Streams
-Extract `0x1568` IMS RTP packets into a standard Ethernet/IPv4/UDP capture:
+Extract `0x1568` IMS RTP packets from your `.qmdl` into a standard Ethernet/IPv4/UDP capture:
+
 ```bash
 python3 qmdl2rtp.py diag_log_YYYYMMDD_HHMMSS.qmdl ims_rtp_streams.pcap
 ```
-1. Open `ims_rtp_streams.pcap` in Wireshark and note the **Payload Type** number on the RTP packets (commonly `96` or `97` for AMR-WB).
-2. Go to **Edit > Preferences > Protocols > AMR** and set **AMR-WB dynamic payload type** to match that number.
-3. Open **Telephony > RTP > RTP Streams** to see Uplink and Downlink grouped by SSRC, view jitter/packet loss, and click **Analyze > Play Streams** to listen to the audio.
+
+1. **Force UDP to Decode as RTP:**
+   * Open `ims_rtp_streams.pcap` in Wireshark (extracted voice frames appear as uniform-length UDP packets—e.g., 70 bytes at `a=ptime:20` for 20 ms frames).
+   * **Right-click** any packet > **Decode As...** > change the **Current** column from `UDP` to **`RTP`**, then click **OK**.
+2. **Match the Dynamic Payload Type (`PT`) to the Negotiated Codec:**
+   * Note the `PT` number in Wireshark's `Info` column (for example, `DynamicRTP-Type-115`).
+   * *(Note on SIP Offer/Answer)*: Dynamic payload types are directional—your phone's `INVITE` SDP (`s=QC VOIP`) may offer one `PT` (e.g., `127`), while the carrier's `200 OK` answer assigns another `PT` (e.g., `115`) for the same codec. Check both the `INVITE` and `200 OK` SDP `a=rtpmap` lines in `full_baseband.pcap` (`sip contains "rtpmap"`):
+
+| Codec | Typical Offer / Answer `PT` | `a=rtpmap` / `a=fmtp` Signature | Wireshark Protocol Setting |
+| :--- | :--- | :--- | :--- |
+| **EVS (16 kHz)** | `127` / `115` | `EVS/16000/1` (`br=5.9-13.2`) | **EVS** > `EVS dynamic payload type` = `<PT>` |
+| **AMR-WB (Bandwidth-Efficient)** | `102` | `AMR-WB/16000/1` (no `octet-align`) | **AMR** > `AMR-WB dynamic payload type` = `<PT>` (uncheck Octet-aligned) |
+| **AMR-WB (Octet-Aligned)** | `103` | `AMR-WB/16000/1` (`octet-align=1`) | **AMR** > `AMR-WB dynamic payload type` = `<PT>` (check Octet-aligned) |
+| **AMR-NB (8 kHz)** | `104` / `105` | `AMR/8000/1` | **AMR** > `AMR dynamic payload type` = `<PT>` |
+| **DTMF Tones** | `96` / `97` | `telephone-event/16000` or `/8000` | **RTP Event** > `Payload Type` = `<PT>` |
+
+3. **Apply the Codec Preference in Wireshark:**
+   * Open **Edit > Preferences > Protocols** (or **Wireshark > Settings** on macOS), select **EVS** or **AMR** per the table above, enter your capture's `PT` number (e.g., `115`), and click **OK**. Wireshark will immediately dissect the raw payload into codec frames.
+4. **Group & Analyze Streams:**
+   * Go to **Telephony > RTP > RTP Streams** to view Uplink (Tx) and Downlink (Rx) separated by SSRC, along with packet counts, jitter, and packet loss.
+   * Select a stream and click **Analyze > Play Streams** to inspect the waveform and play back audio.
+     * *Playback Note:* Wireshark natively decodes **AMR / AMR-WB** audio directly to your speakers. For **EVS**, Wireshark dissects all frame headers and bitrates, though the RTP Player renders a silent waveform due to EVS patent licensing—to listen to EVS streams, extract the RTP payloads directly with `rtp2evs.py` (see the **Optional: Decoding EVS Streams** section below) and decode them with the 3GPP EVS reference decoder (`EVS_dec`).
+
+## Optional: Decoding EVS (`PT=115`) Streams to `.wav` on Linux
+Because Wireshark dissects EVS headers without an audio decoder, convert `ims_rtp_streams.pcap` into a playable `.wav` using `rtp2evs.py` and the 3GPP EVS reference decoder:
+
+```bash
+python3 rtp2evs.py ims_rtp_streams.pcap call_audio
+./EVS_dec -mime 16 call_audio_ssrc_XXXXXXXX.evs call_audio.wav
+```
 
 ---
 
