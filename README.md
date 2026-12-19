@@ -123,14 +123,16 @@ cd c-code && make -j$(nproc)
 
 ### 2. Extract `.evs` Streams & Convert to Playable `.wav`
 ```bash
-# Extracts separate Uplink (Tx) and Downlink (Rx) .evs files directly from .qmdl
-python3 qmdl2evs.py diag_log_YYYYMMDD_HHMMSS.qmdl call_audio
+# Extracts call_audio_tx.evs (Uplink) and call_audio_rx.evs (Downlink)
+python3 qmdl_to_evs.py diag_log_YYYYMMDD_HHMMSS.qmdl call_audio
 
-# Decode 16 kHz EVS MIME stream to raw 16-bit signed little-endian PCM
-./c-code/EVS_dec -mime 16 call_audio_dir_09.evs call_audio_dir_09.raw
+# Decode both streams with EVS_dec
+./c-code/EVS_dec -mime 16 call_audio_tx.evs call_audio_tx.raw
+./c-code/EVS_dec -mime 16 call_audio_rx.evs call_audio_rx.raw
 
-# Wrap raw PCM into a standard playable .wav file
-ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_dir_09.raw call_audio_dir_09.wav
+# Wrap into playable .wav files (or merge into stereo: left = tx, right = rx)
+ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_tx.raw call_audio_tx.wav
+ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_rx.raw call_audio_rx.wav
 ```
 
 ---
