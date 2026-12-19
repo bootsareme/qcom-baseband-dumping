@@ -1,6 +1,3 @@
-# qcom-baseband-dumping
-Generate Wireshark-compatible packet captures of Qualcomm Snapdragon 215's baseband traffic.
-
 # Qualcomm Baseband & VoLTE/IMS Capture Guide (QM215 / Snapdragon)
 
 This toolkit captures raw Qualcomm DIAG modem logs (`.qmdl`)—including LTE/UMTS/GSM signaling, IMS SIP (`0x1569`), IMS RTP media (`0x1568`), vocoder frames (`0x1830`–`0x1832`), and IP/DPL data (`0x11EB`)—and converts them into Wireshark-readable `.pcap` files.
