@@ -101,7 +101,7 @@ python3 qmdl2rtp.py diag_log_YYYYMMDD_HHMMSS.qmdl ims_rtp_streams.pcap
 If you only need standard cellular control-plane signaling (RRC, NAS, MAC, and SIP) and don't care about raw IMS RTP media (`0x1568`) or vocoder frames (`0x1830`–`0x1832`), you can convert the `.qmdl` directly into a standard GSMTAP `.pcap` using [SCAT]([https://github.com](https://github.com/fgsect/scat) without needing `qmdl_to_pcap.py` or `qcdiag.lua`:
 
 ```bash
-scat -t qc -d diag_log_YYYYMMDD_HHMMSS.qmdl -F ~/Documents/baseband.pcap
+scat -t qc -d diag_log_YYYYMMDD_HHMMSS.qmdl -F baseband.pcap
 ```
 * `-t qc`: Specifies Qualcomm chipset log format.
 * `-d`: Input `.qmdl` dump file.
