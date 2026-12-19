@@ -107,14 +107,30 @@ python3 qmdl2rtp.py diag_log_YYYYMMDD_HHMMSS.qmdl ims_rtp_streams.pcap
 4. **Group & Analyze Streams:**
    * Go to **Telephony > RTP > RTP Streams** to view Uplink (Tx) and Downlink (Rx) separated by SSRC, along with packet counts, jitter, and packet loss.
    * Select a stream and click **Analyze > Play Streams** to inspect the waveform and play back audio.
-     * *Playback Note:* Wireshark natively decodes **AMR / AMR-WB** audio directly to your speakers. For **EVS**, Wireshark dissects all frame headers and bitrates, though the RTP Player renders a silent waveform due to EVS patent licensing—to listen to EVS streams, extract the RTP payloads directly with `rtp2evs.py` (see the **Optional: Decoding EVS Streams** section below) and decode them with the 3GPP EVS reference decoder (`EVS_dec`).
+     * *Playback Note:* Wireshark natively decodes **AMR / AMR-WB** audio directly to your speakers. For **EVS**, Wireshark dissects all frame headers and bitrates, though the RTP Player renders a silent waveform due to EVS patent licensing—to listen to EVS streams, extract the 33-byte EVS 13.2 kbps speech frames directly from your `.qmdl` with `qmdl2evs.py` (see the **Optional: Decoding EVS Streams** section below) and decode them with the 3GPP EVS reference decoder (`EVS_dec`).
+
+---
 
 ## Optional: Decoding EVS (`PT=115`) Streams to `.wav` on Linux
-Because Wireshark dissects EVS headers without an audio decoder, convert `ims_rtp_streams.pcap` into a playable `.wav` using `rtp2evs.py` and the 3GPP EVS reference decoder:
+Because Wireshark dissects EVS headers without an audio decoder, extract the `0x1568` EVS speech frames directly from your `.qmdl` into separate Uplink/Downlink `.evs` files using `qmdl_to_evs.py`, then decode them with the 3GPP TS 26.443 reference decoder (`EVS_dec`):
 
+### 1. Build `EVS_dec` (One-Time Setup)
 ```bash
-python3 rtp2evs.py ims_rtp_streams.pcap call_audio
-./EVS_dec -mime 16 call_audio_ssrc_XXXXXXXX.evs call_audio.wav
+wget https://www.3gpp.org/ftp/SPecs/archive/26_series/26.443/26443-j00.zip
+unzip 26443-i00-ANSI-C_source_code.zip 
+cd c-code && make -j$(nproc)
+```
+
+### 2. Extract `.evs` Streams & Convert to Playable `.wav`
+```bash
+# Extracts separate Uplink (Tx) and Downlink (Rx) .evs files directly from .qmdl
+python3 qmdl2evs.py diag_log_YYYYMMDD_HHMMSS.qmdl call_audio
+
+# Decode 16 kHz EVS MIME stream to raw 16-bit signed little-endian PCM
+./c-code/EVS_dec -mime 16 call_audio_dir_09.evs call_audio_dir_09.raw
+
+# Wrap raw PCM into a standard playable .wav file
+ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_dir_09.raw call_audio_dir_09.wav
 ```
 
 ---
