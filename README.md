@@ -130,9 +130,11 @@ python3 qmdl2evs.py diag_log_YYYYMMDD_HHMMSS.qmdl call_audio
 ./c-code/EVS_dec -mime 16 call_audio_tx.evs call_audio_tx.raw
 ./c-code/EVS_dec -mime 16 call_audio_rx.evs call_audio_rx.raw
 
-# Wrap into playable .wav files (or merge into stereo: left = tx, right = rx)
-ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_tx.raw call_audio_tx.wav
-ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_rx.raw call_audio_rx.wav
+# Wrap into playable .wav file (mixed mono)
+ffmpeg -f s16le -ar 16000 -ac 1 -i call_audio_tx.raw \
+       -f s16le -ar 16000 -ac 1 -i call_audio_rx.raw \
+       -filter_complex "[0:a][1:a]amix=inputs=2:duration=longest:normalize=0[a]" -map "[a]" \
+       call_audio_mono.wav
 ```
 
 ---
