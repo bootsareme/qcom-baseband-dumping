@@ -1,5 +1,5 @@
 # qcom-baseband-dumping
-Generate Wireshark-compatible PCAPs of Qualcomm Snapdragon 215's baseband traffic.
+Generate Wireshark-compatible packet captures of Qualcomm Snapdragon 215's baseband traffic.
 
 # Qualcomm Baseband & VoLTE/IMS Capture Guide (QM215 / Snapdragon)
 
