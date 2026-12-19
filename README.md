@@ -5,12 +5,6 @@ Generate Wireshark-compatible PCAPs of Qualcomm Snapdragon 215's baseband traffi
 
 This toolkit captures raw Qualcomm DIAG modem logs (`.qmdl`)—including LTE/UMTS/GSM signaling, IMS SIP (`0x1569`), IMS RTP media (`0x1568`), vocoder frames (`0x1830`–`0x1832`), and IP/DPL data (`0x11EB`)—and converts them into Wireshark-readable `.pcap` files.
 
-## Files in This Toolkit
-* **`gen_diag_cfg.py`** — Generates the binary `Diag.cfg` log-mask configuration.
-* **`qmdl2pcap.py`** — Wraps *every* raw DIAG record from `.qmdl` into a `DLT 147` (`User 0`) `.pcap` without dropping media or internal records.
-* **`qmdl2rtp.py`** — Extracts `0x1568` IMS RTP packets from `.qmdl` and wraps them in synthetic Ethernet/IPv4/UDP headers (`DLT 1`) so Wireshark groups and plays the voice streams.
-* **`qcdiag.lua`** — Wireshark Lua dissector that parses Qualcomm DIAG headers and hands SIP, LTE RRC, and LTE NAS records to Wireshark's native dissectors.
-
 ---
 
 ## Step 1: Root the Phone & Open a Root Shell
