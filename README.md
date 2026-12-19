@@ -94,3 +94,16 @@ python3 qmdl2rtp.py diag_log_YYYYMMDD_HHMMSS.qmdl ims_rtp_streams.pcap
 1. Open `ims_rtp_streams.pcap` in Wireshark and note the **Payload Type** number on the RTP packets (commonly `96` or `97` for AMR-WB).
 2. Go to **Edit > Preferences > Protocols > AMR** and set **AMR-WB dynamic payload type** to match that number.
 3. Open **Telephony > RTP > RTP Streams** to see Uplink and Downlink grouped by SSRC, view jitter/packet loss, and click **Analyze > Play Streams** to listen to the audio.
+
+---
+
+## Optional: Control-Plane-Only PCAP Export via SCAT
+If you only need standard cellular control-plane signaling (RRC, NAS, MAC, and SIP) and don't care about raw IMS RTP media (`0x1568`) or vocoder frames (`0x1830`–`0x1832`), you can convert the `.qmdl` directly into a standard GSMTAP `.pcap` using [SCAT]([https://github.com](https://github.com/fgsect/scat) without needing `qmdl_to_pcap.py` or `qcdiag.lua`:
+
+```bash
+scat -t qc -d diag_log_YYYYMMDD_HHMMSS.qmdl -F ~/Documents/baseband.pcap
+```
+* `-t qc`: Specifies Qualcomm chipset log format.
+* `-d`: Input `.qmdl` dump file.
+* `-F`: Output `.pcap` file path (open directly in Wireshark with zero extra plugin setup).
+
